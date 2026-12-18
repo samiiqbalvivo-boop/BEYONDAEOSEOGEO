@@ -1,41 +1,32 @@
 # Beyond SEO
 
-An execution-oriented SEO skill for AI agents. It covers technical SEO, on-page optimization, keyword and competitor research, local SEO, backlink evaluation, AEO/GEO, and evidence-based reporting.
+An independently developed, evidence-led toolkit for technical SEO, content quality, local search, and answer visibility. This project is not affiliated with or a redistribution of another SEO product.
 
-## What's included
-
-- `SKILL.md`: operating contract, end-to-end workflow, data-quality rules, and output standards.
-- `tools/`: lightweight Python helpers for environment checks, sitemap extraction, URL classification, and Markdown report generation.
-- `tests/`: regression tests for key helper behavior.
-- `requirements.txt`: optional runtime dependencies.
-
-## Design principles
-
-- No fabricated rankings, traffic, search volumes, backlinks, authority scores, or AI citations.
-- No guaranteed ranking or traffic claims.
-- Every important finding should include evidence, impact, a recommended fix, and a validation method.
-- Third-party authority metrics are directional indicators, not standalone quality judgments.
-- Respect robots directives, site terms, rate limits, and platform policies.
-- Never print or commit API tokens.
+## Features
+- Parse XML sitemaps and sitemap indexes.
+- Classify URL paths using transparent heuristics.
+- Inspect saved HTML for title, description, canonical, robots, and H1 signals.
+- Summarize internal-link CSV exports.
+- Generate Markdown reports from evidence-backed JSON findings.
+- Provide an AI-agent workflow in SKILL.md.
 
 ## Quick start
-
-Use the skill instructions in `SKILL.md`. Python helpers require Python 3.9+.
+Python 3.10+; core tools use only the standard library.
 
 ```bash
-python -m pip install -r requirements.txt
-python tools/check_environment.py
-python tools/sitemap_extractor.py https://example.com/sitemap.xml
-printf '%s\n' 'https://example.com/blog/post' 'https://example.com/contact' | python tools/url_classifier.py
 python -m unittest discover -s tests -v
+python -m tools.url_classifier https://example.com/blog/seo-guide
+python -m tools.html_audit page.html
+python -m tools.sitemap_extractor https://example.com/sitemap.xml
+python -m tools.report_builder examples/findings.example.json --output report.md
 ```
 
-The sitemap tool reads XML sitemap indexes and URL sets, applies bounded limits, and reports HTTP/XML errors. The URL classifier is heuristic; manually review its output before using it for decisions.
+Only scan websites you own or are authorized to assess. Respect robots.txt, rate limits, and terms. The sitemap utility makes a network request; the HTML audit operates only on a local file.
 
-## Data and limitations
+## Evidence standard
+Every recommendation should state the observed issue, evidence, likely impact, confidence, priority, and a practical next step. Mark missing data as not assessed. Never invent rankings, traffic, backlinks, citations, or conversions.
 
-Tools do not independently establish search rankings, organic traffic, conversions, index coverage, Core Web Vitals, backlink quality, or AI-answer visibility. Those require appropriate source data. Record the source, date, geography, sample size, and limitations for each measurement.
+## Limitations
+This is a small audit assistant, not a full crawler or replacement for Search Console, analytics, log analysis, backlink indexes, or human review. It does not guarantee rankings, traffic, rich results, or AI citations.
 
-## License
-
-No license has been added. All rights remain with the repository owner until a license is chosen.
+See CONTRIBUTING.md and SECURITY.md. Original repository content is licensed under MIT; third-party data and dependencies retain their own terms.

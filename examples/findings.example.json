@@ -1,0 +1,17 @@
+{
+  "title": "Example website SEO review",
+  "scope": "Three supplied HTML pages; no live crawl performed",
+  "date": "2026-12-18",
+  "summary": "Illustrative report structure. Replace sample observations with verified evidence.",
+  "findings": [
+    {
+      "issue": "A sampled page has no meta description",
+      "priority": "Medium",
+      "impact": "A search snippet may be generated from page content instead of an editorial description.",
+      "confidence": "High",
+      "evidence": "The saved HTML contains no meta element with name=description.",
+      "recommendation": "Write a concise, page-specific description that accurately summarizes the page."
+    }
+  ],
+  "limitations": "Sample only. No ranking, indexing, traffic, or conversion data was checked."
+}

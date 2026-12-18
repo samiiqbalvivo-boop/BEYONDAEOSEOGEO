@@ -1,77 +1,34 @@
-#!/usr/bin/env python3
-"""Extract URLs from XML sitemaps and sitemap indexes safely."""
-import argparse
-import sys
-import time
-import xml.etree.ElementTree as ET
+"""Fetch and parse XML sitemaps with conservative size and URL limits."""
 from urllib.parse import urlparse
-
-try:
-    import requests
-except ImportError:
-    requests = None
-
-MAX_SITEMAPS = 100
-MAX_URLS = 100000
-USER_AGENT = "BeyondSEO-SitemapInspector/1.1 (+https://github.com/)"
-
-def valid_http_url(value):
-    parsed = urlparse(value)
-    return parsed.scheme in ("http", "https") and bool(parsed.netloc)
-
-def fetch_xml(url, timeout, session):
-    response = session.get(url, timeout=timeout, headers={"User-Agent": USER_AGENT})
-    response.raise_for_status()
-    if len(response.content) > 20 * 1024 * 1024:
-        raise ValueError("Sitemap exceeds the 20 MiB safety limit")
-    return ET.fromstring(response.content)
-
-def extract(url, timeout=20, delay=0.2):
-    if requests is None:
-        raise RuntimeError("Missing dependency: install requests")
-    session = requests.Session()
-    pending, seen_sitemaps, urls = [url], set(), []
-    while pending:
-        current = pending.pop(0)
-        if current in seen_sitemaps:
-            continue
-        if len(seen_sitemaps) >= MAX_SITEMAPS:
-            raise RuntimeError(f"Stopped at sitemap limit ({MAX_SITEMAPS})")
-        if not valid_http_url(current):
-            raise ValueError(f"Invalid sitemap URL: {current}")
-        seen_sitemaps.add(current)
-        root = fetch_xml(current, timeout, session)
-        kind = root.tag.rsplit("}", 1)[-1].lower()
-        locations = [
-            (node.text or "").strip()
-            for node in root.iter()
-            if node.tag.rsplit("}", 1)[-1].lower() == "loc"
-        ]
-        if kind == "sitemapindex":
-            pending.extend(loc for loc in locations if valid_http_url(loc))
-        elif kind == "urlset":
-            urls.extend(loc for loc in locations if valid_http_url(loc))
-        else:
-            raise ValueError(f"Unsupported XML root element: {kind or 'unknown'}")
-        if len(urls) > MAX_URLS:
-            raise RuntimeError(f"Stopped at URL limit ({MAX_URLS})")
-        if pending and delay:
-            time.sleep(delay)
-    return urls
-
+from urllib.request import Request,urlopen
+from urllib.error import URLError,HTTPError
+import argparse,ipaddress,json,socket,xml.etree.ElementTree as ET
+MAX_BYTES,MAX_URLS,TIMEOUT=5*1024*1024,20000,10
+def validate_public_url(url:str)->None:
+ p=urlparse(url)
+ if p.scheme not in {'http','https'} or not p.hostname: raise ValueError('Only absolute HTTP or HTTPS URLs are accepted.')
+ host=p.hostname
+ if host.lower()=='localhost' or host.endswith('.local'): raise ValueError('Local hostnames are not allowed.')
+ try: ips={e[4][0] for e in socket.getaddrinfo(host,p.port or (443 if p.scheme=='https' else 80))}
+ except socket.gaierror as exc: raise ValueError(f'Could not resolve host: {host}') from exc
+ if any(not ipaddress.ip_address(ip).is_global for ip in ips): raise ValueError('Private, loopback, link-local, and reserved IPs are not allowed.')
+def fetch_xml(url:str)->bytes:
+ validate_public_url(url); req=Request(url,headers={'User-Agent':'BeyondSEO-SitemapReader/2.0','Accept':'application/xml,text/xml,*/*'})
+ try:
+  with urlopen(req,timeout=TIMEOUT) as r:
+   if r.status!=200: raise ValueError(f'Unexpected HTTP status: {r.status}')
+   data=r.read(MAX_BYTES+1)
+ except (HTTPError,URLError,TimeoutError) as exc: raise ValueError(f'Unable to fetch sitemap: {exc}') from exc
+ if len(data)>MAX_BYTES: raise ValueError(f'Sitemap exceeds {MAX_BYTES} byte limit.')
+ return data
+def parse_sitemap(xml_bytes:bytes,limit:int=MAX_URLS)->dict:
+ root=ET.fromstring(xml_bytes); kind=root.tag.rsplit('}',1)[-1].lower()
+ locs=[n.text.strip() for n in root.iter() if n.tag.rsplit('}',1)[-1].lower()=='loc' and n.text and n.text.strip()][:max(0,limit)]
+ if kind=='sitemapindex': return {'type':'sitemap_index','count':len(locs),'items':locs}
+ if kind=='urlset': return {'type':'urlset','count':len(locs),'urls':locs}
+ raise ValueError(f'Unsupported XML root element: {kind}')
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("url", help="Absolute URL of sitemap.xml or sitemap index")
-    parser.add_argument("--timeout", type=int, default=20)
-    parser.add_argument("--delay", type=float, default=0.2)
-    args = parser.parse_args()
-    try:
-        for item in extract(args.url, args.timeout, args.delay):
-            print(item)
-    except Exception as exc:
-        print(f"ERROR: {exc}", file=sys.stderr)
-        return 1
-    return 0
-
-if __name__ == "__main__":
-    raise SystemExit(main())
+ p=argparse.ArgumentParser(description=__doc__); p.add_argument('url'); p.add_argument('--limit',type=int,default=MAX_URLS); a=p.parse_args()
+ if not 1<=a.limit<=MAX_URLS: p.error(f'--limit must be between 1 and {MAX_URLS}')
+ print(json.dumps(parse_sitemap(fetch_xml(a.url),a.limit),indent=2))
+if __name__=='__main__': main()

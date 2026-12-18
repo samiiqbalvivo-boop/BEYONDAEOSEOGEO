@@ -1,33 +1,12 @@
-#!/usr/bin/env python3
-"""Classify URL paths into broad page types; review results before strategy use."""
-import csv
-import sys
-from urllib.parse import urlparse
-
-RULES = (
-    ("Conversion", ("contact", "book", "booking", "quote", "checkout", "cart")),
-    ("Service", ("service", "services", "solution", "solutions")),
-    ("Product", ("product", "products", "shop", "item")),
-    ("Course", ("course", "courses", "academy", "training")),
-    ("Trust", ("about", "team", "leadership", "testimonial", "case-study")),
-    ("Blog/Support", ("blog", "article", "guide", "help", "support", "faq")),
-)
-
-def classify(url):
-    path = urlparse(url).path.lower().strip("/")
-    segments = tuple(segment for segment in path.split("/") if segment)
-    for label, keywords in RULES:
-        if any(any(word in segment for word in keywords) for segment in segments):
-            return label
-    return "Unknown"
-
+"""Transparent URL-path classification heuristics."""
+from urllib.parse import urlsplit
+import argparse, json
+RULES=(('product',('product','products','shop','item')),('category',('category','categories','collection','collections')),('article',('blog','news','article','guide','resources')),('service',('service','services','solution','solutions')),('location',('location','locations','near-me','city')))
+def classify_url(url:str)->dict:
+ p=urlsplit(url); seg=[x for x in p.path.lower().strip('/').split('/') if x]; label='homepage' if not seg else 'other'
+ for kind,terms in RULES:
+  if any(term in part for part in seg for term in terms): label=kind; break
+ return {'url':url,'host':p.netloc.lower(),'path':p.path or '/','type':label,'depth':len(seg)}
 def main():
-    writer = csv.writer(sys.stdout)
-    writer.writerow(("url", "classification"))
-    for raw in sys.stdin:
-        url = raw.strip()
-        if url:
-            writer.writerow((url, classify(url)))
-
-if __name__ == "__main__":
-    main()
+ a=argparse.ArgumentParser(description=__doc__); a.add_argument('url'); print(json.dumps(classify_url(a.parse_args().url),indent=2))
+if __name__=='__main__': main()
