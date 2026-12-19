@@ -1,32 +1,71 @@
 # Beyond SEO
 
-An independently developed, evidence-led toolkit for technical SEO, content quality, local search, and answer visibility. This project is not affiliated with or a redistribution of another SEO product.
+**An independent, evidence-led toolkit for technical SEO, content quality, and answer visibility.**
 
-## Features
+Beyond SEO helps practitioners inspect website structure, organize findings, and turn verified evidence into practical recommendations.
+
+> This is an independently developed project. It is not affiliated with or endorsed by any other SEO package or service.
+
+## Current capabilities
+
 - Parse XML sitemaps and sitemap indexes.
-- Classify URL paths using transparent heuristics.
-- Inspect saved HTML for title, description, canonical, robots, and H1 signals.
-- Summarize internal-link CSV exports.
-- Generate Markdown reports from evidence-backed JSON findings.
-- Provide an AI-agent workflow in SKILL.md.
+- Classify URLs by common page intent and site section.
+- Audit saved HTML for titles, descriptions, headings, canonical tags, and indexability signals.
+- Analyze internal-link CSV exports.
+- Build Markdown reports from evidence-backed JSON findings.
+- Follow a reusable SEO workflow in SKILL.md.
 
 ## Quick start
-Python 3.10+; core tools use only the standard library.
 
-```bash
-python -m unittest discover -s tests -v
-python -m tools.url_classifier https://example.com/blog/seo-guide
-python -m tools.html_audit page.html
-python -m tools.sitemap_extractor https://example.com/sitemap.xml
-python -m tools.report_builder examples/findings.example.json --output report.md
-```
+Requires Python 3.10 or newer. Core tools use only the Python standard library.
 
-Only scan websites you own or are authorized to assess. Respect robots.txt, rate limits, and terms. The sitemap utility makes a network request; the HTML audit operates only on a local file.
+    python -m venv .venv
+    # Windows: .venv\\Scripts\\activate
+    # macOS/Linux: source .venv/bin/activate
+    python -m unittest discover -s tests -v
+
+### Audit a saved HTML page
+
+    python -m tools.html_audit path/to/page.html
+
+### Classify a URL
+
+    python -m tools.url_classifier https://example.com/blog/seo-guide
+
+### Parse a sitemap
+
+    python -m tools.sitemap_extractor https://example.com/sitemap.xml
+
+Only scan sites you own or are authorized to assess. Respect robots.txt, rate limits, and site terms.
+
+### Build a report
+
+Use examples/findings.example.json as the input format:
+
+    python -m tools.report_builder examples/findings.example.json --output report.md
+
+## Commercial product
+
+The planned commercial offer is a one-time purchase. The product package, customer licence, support period, update entitlement, refund policy, and price must be finalized before launch. See docs/COMMERCIAL_PLAN.md and EULA.md.
+
+This repository is currently public. A proprietary notice does not make public source code private. Do not place trade secrets or paid distribution packages here until repository visibility and distribution are intentionally configured.
 
 ## Evidence standard
-Every recommendation should state the observed issue, evidence, likely impact, confidence, priority, and a practical next step. Mark missing data as not assessed. Never invent rankings, traffic, backlinks, citations, or conversions.
+
+Every recommendation should identify the observed issue, supporting evidence, likely impact, practical next action, and priority. Do not present guesses as crawl findings. Mark missing data as not assessed.
 
 ## Limitations
-This is a small audit assistant, not a full crawler or replacement for Search Console, analytics, log analysis, backlink indexes, or human review. It does not guarantee rankings, traffic, rich results, or AI citations.
 
-See CONTRIBUTING.md and SECURITY.md. Original repository content is licensed under MIT; third-party data and dependencies retain their own terms.
+This toolkit is not a replacement for a full crawler, Search Console, analytics, log analysis, backlink index, or human review. It does not promise rankings, traffic, citations, or conversion growth.
+
+## Contributing
+
+See CONTRIBUTING.md. Do not contribute confidential data or third-party material without permission.
+
+## Security
+
+See SECURITY.md. Never commit API keys, credentials, customer exports, or private crawl data.
+
+## Licence
+
+The project is marked proprietary, all rights reserved. See LICENSE and EULA.md. Access to this public repository is not a commercial licence.
